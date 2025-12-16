@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Library Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #3b82f6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg: #f8fafc;
+            --bg-secondary: #f1f5f9;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 2rem 0;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .website-info {
+            margin-top: 1rem;
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+            display: inline-block;
+        }
+
+        .website-info a {
+            color: white;
+            font-weight: 600;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .website-info a:hover {
+            border-bottom-color: white;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Status Message */
+        .status {
+            padding: 1rem 1.25rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: none;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 500;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .status.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .status.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .status-icon {
+            font-size: 1.25rem;
+        }
+
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Forms */
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .form-row {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        input,
+        select {
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background: white;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        /* Buttons */
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        /* Data Section */
+        .data-section {
+            margin-top: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        thead {
+            background: var(--bg-secondary);
+        }
+
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            padding: 1rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.9375rem;
+        }
+
+        tbody tr:hover {
+            background: var(--bg);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .badge-primary {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .action-btn {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            background: var(--primary-light);
+            color: white;
+        }
+
+        .action-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card);
+            padding: 1.25rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            header h1 {
+                font-size: 1.5rem;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading State */
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>📚 Smart Library Management System</h1>
+            <p>Efficiently manage your library's books, users, and transactions</p>
+            <div class="website-info">
+                <strong>🌐 Website:</strong> <a id="website-link" href="#" target="_blank"></a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="status" class="status"></div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="stat-books">0</div>
+                <div class="stat-label">Total Books</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-users">0</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-issues">0</div>
+                <div class="stat-label">Active Issues</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-available">0</div>
+                <div class="stat-label">Available Books</div>
+            </div>
+        </div>
+
+        <!-- Action Cards -->
+        <div class="grid">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="card-icon">➕</span>
+                        Add New Book
+                    </h2>
+                </div>
+                <form id="book-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="book-title">Book Title *</label>
+                            <input type="text" id="book-title" name="title" required placeholder="Enter book title">
+                        </div>
+                        <div class="form-group">
+                            <label for="book-author">Author *</label>
+                            <input type="text" id="book-author" name="author" required placeholder="Enter author name">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="book-isbn">ISBN *</label>
+                            <input type="text" id="book-isbn" name="isbn" required placeholder="Enter ISBN">
+                        </div>
+                        <div class="form-group">
+                            <label for="book-copies">Total Copies *</label>
+                            <input type="number" id="book-copies" name="totalCopies" value="1" min="1" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Add Book</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="card-icon">👤</span>
+                        Add New User
+                    </h2>
+                </div>
+                <form id="user-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="user-name">Full Name *</label>
+                            <input type="text" id="user-name" name="name" required placeholder="Enter user name">
+                        </div>
+                        <div class="form-group">
+                            <label for="user-email">Email Address *</label>
+                            <input type="email" id="user-email" name="email" required placeholder="Enter email address">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Add User</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="card-icon">📖</span>
+                        Issue Book
+                    </h2>
+                </div>
+                <form id="issue-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="issue-book-id">Select Book *</label>
+                            <select id="issue-book-id" name="bookId" required>
+                                <option value="">Select a book...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="issue-user-id">Select User *</label>
+                            <select id="issue-user-id" name="userId" required>
+                                <option value="">Select a user...</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Issue Book</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="card-icon">↩️</span>
+                        Return Book
+                    </h2>
+                </div>
+                <form id="return-form">
+                    <div class="form-group">
+                        <label for="return-issue-id">Select Issue *</label>
+                        <select id="return-issue-id" name="issueId" required>
+                            <option value="">Select an issue...</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-primary">Return Book</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Data Section -->
+        <div class="data-section">
+            <div class="section-header">
+                <h2 class="section-title">Library Data</h2>
+                <button id="refresh" class="btn-secondary btn-small">🔄 Refresh Data</button>
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📚 Books</h3>
+                    </div>
+                    <div class="table-container">
+                        <table id="books-table">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Author</th>
+                                    <th>Availability</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">👥 Users</h3>
+                    </div>
+                    <div class="table-container">
+                        <table id="users-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📋 Issues</h3>
+                    </div>
+                    <div class="table-container">
+                        <table id="issues-table">
+                            <thead>
+                                <tr>
+                                    <th>Book ID</th>
+                                    <th>User ID</th>
+                                    <th>Due Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Set website URL dynamically
+        const websiteLink = document.getElementById('website-link');
+        const currentUrl = window.location.origin;
+        websiteLink.href = currentUrl;
+        websiteLink.textContent = currentUrl;
+
+        // DOM Elements
+        const statusBox = document.getElementById('status');
+        const booksTbody = document.querySelector('#books-table tbody');
+        const usersTbody = document.querySelector('#users-table tbody');
+        const issuesTbody = document.querySelector('#issues-table tbody');
+        const issueBookSelect = document.getElementById('issue-book-id');
+        const issueUserSelect = document.getElementById('issue-user-id');
+        const returnIssueSelect = document.getElementById('return-issue-id');
+
+        // Stats elements
+        const statBooks = document.getElementById('stat-books');
+        const statUsers = document.getElementById('stat-users');
+        const statIssues = document.getElementById('stat-issues');
+        const statAvailable = document.getElementById('stat-available');
+
+        // API Helper
+        const api = path => fetch(path, { 
+            headers: { 'Content-Type': 'application/json' } 
+        });
+
+        // Status Message
+        function setStatus(message, isError = false) {
+            if (!message) {
+                statusBox.style.display = 'none';
+                return;
+            }
+
+            statusBox.textContent = message;
+            statusBox.className = `status ${isError ? 'error' : 'success'}`;
+            statusBox.innerHTML = `
+                <span class="status-icon">${isError ? '❌' : '✅'}</span>
+                <span>${message}</span>
+            `;
+            statusBox.style.display = 'flex';
+
+            if (!isError) {
+                setTimeout(() => {
+                    statusBox.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        // Update Stats
+        function updateStats(books, users, issues) {
+            statBooks.textContent = books.length;
+            statUsers.textContent = users.length;
+            const activeIssues = issues.filter(i => !i.returned).length;
+            statIssues.textContent = activeIssues;
+            const available = books.reduce((sum, b) => sum + b.availableCopies, 0);
+            statAvailable.textContent = available;
+        }
+
+        // Refresh Data
+        async function refresh() {
+            try {
+                document.body.classList.add('loading');
+                const [books, users, issues] = await Promise.all([
+                    api('/api/books').then(r => r.json()),
+                    api('/api/users').then(r => r.json()),
+                    api('/api/issues').then(r => r.json())
+                ]);
+                
+                renderBooks(books);
+                renderUsers(users);
+                renderIssues(issues);
+                updateStats(books, users, issues);
+                
+                setStatus('Data refreshed successfully');
+            } catch (e) {
+                setStatus(`Failed to load data: ${e.message}`, true);
+            } finally {
+                document.body.classList.remove('loading');
+            }
+        }
+
+        // Render Books
+        function renderBooks(books) {
+            booksTbody.innerHTML = '';
+            issueBookSelect.innerHTML = '<option value="">Select a book...</option>';
+            
+            books.forEach(book => {
+                // Table row
+                const tr = document.createElement('tr');
+                const availability = `${book.availableCopies}/${book.totalCopies}`;
+                const isAvailable = book.availableCopies > 0;
+                
+                tr.innerHTML = `
+                    <td>
+                        ${book.title}
+                        <span class="badge badge-primary">${book.id}</span>
+                    </td>
+                    <td>${book.author}</td>
+                    <td>
+                        <span class="badge ${isAvailable ? 'badge-success' : 'badge-danger'}">
+                            ${availability}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="action-btn btn-small" data-id="${book.id}">
+                            Use
+                        </button>
+                    </td>
+                `;
+                
+                tr.querySelector('button').addEventListener('click', () => {
+                    issueBookSelect.value = book.id;
+                    setStatus(`Book selected: ${book.title}`);
+                });
+                
+                booksTbody.appendChild(tr);
+                
+                // Add to dropdown only if available
+                if (isAvailable) {
+                    const option = document.createElement('option');
+                    option.value = book.id;
+                    option.textContent = `${book.title} (${book.availableCopies} available)`;
+                    issueBookSelect.appendChild(option);
+                }
+            });
+        }
+
+        // Render Users
+        function renderUsers(users) {
+            usersTbody.innerHTML = '';
+            issueUserSelect.innerHTML = '<option value="">Select a user...</option>';
+            
+            users.forEach(user => {
+                // Table row
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>
+                        ${user.name}
+                        <span class="badge badge-primary">${user.id}</span>
+                    </td>
+                    <td>${user.email}</td>
+                    <td>
+                        <button class="action-btn btn-small" data-id="${user.id}">
+                            Use
+                        </button>
+                    </td>
+                `;
+                
+                tr.querySelector('button').addEventListener('click', () => {
+                    issueUserSelect.value = user.id;
+                    setStatus(`User selected: ${user.name}`);
+                });
+                
+                usersTbody.appendChild(tr);
+                
+                // Add to dropdown
+                const option = document.createElement('option');
+                option.value = user.id;
+                option.textContent = `${user.name} (${user.email})`;
+                issueUserSelect.appendChild(option);
+            });
+        }
+
+        // Render Issues
+        function renderIssues(issues) {
+            issuesTbody.innerHTML = '';
+            returnIssueSelect.innerHTML = '<option value="">Select an issue...</option>';
+            
+            issues.forEach(issue => {
+                // Table row
+                const tr = document.createElement('tr');
+                const isReturned = issue.returned || false;
+                
+                tr.innerHTML = `
+                    <td>
+                        <span class="badge badge-primary">${issue.bookId}</span>
+                    </td>
+                    <td>
+                        <span class="badge badge-primary">${issue.userId}</span>
+                    </td>
+                    <td>
+                        ${issue.dueDate || 'N/A'}
+                        ${isReturned ? '<span class="badge badge-success">Returned</span>' : ''}
+                    </td>
+                    <td>
+                        ${!isReturned ? `
+                            <button class="action-btn btn-small" data-id="${issue.id}">
+                                Return
+                            </button>
+                        ` : '-'}
+                    </td>
+                `;
+                
+                if (!isReturned) {
+                    tr.querySelector('button').addEventListener('click', () => {
+                        returnIssueSelect.value = issue.id;
+                        setStatus(`Issue selected for return: ${issue.id}`);
+                    });
+                }
+                
+                issuesTbody.appendChild(tr);
+                
+                // Add unreturned issues to dropdown
+                if (!isReturned) {
+                    const option = document.createElement('option');
+                    option.value = issue.id;
+                    option.textContent = `Book ${issue.bookId} - User ${issue.userId} (Due: ${issue.dueDate || 'N/A'})`;
+                    returnIssueSelect.appendChild(option);
+                }
+            });
+        }
+
+        // POST Helper
+        async function post(path, body) {
+            const res = await fetch(path, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Request failed');
+            return data;
+        }
+
+        // Form Handlers
+        document.getElementById('book-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                const form = new FormData(e.target);
+                await post('/api/books', Object.fromEntries(form.entries()));
+                e.target.reset();
+                setStatus('Book added successfully!');
+                refresh();
+            } catch (err) {
+                setStatus(err.message, true);
+            }
+        });
+
+        document.getElementById('user-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                const form = new FormData(e.target);
+                await post('/api/users', Object.fromEntries(form.entries()));
+                e.target.reset();
+                setStatus('User added successfully!');
+                refresh();
+            } catch (err) {
+                setStatus(err.message, true);
+            }
+        });
+
+        document.getElementById('issue-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                const form = new FormData(e.target);
+                const formData = Object.fromEntries(form.entries());
+                
+                // Validate that bookId and userId are not empty
+                if (!formData.bookId || !formData.userId) {
+                    setStatus('Please select both a book and a user', true);
+                    return;
+                }
+                
+                // Ensure values are strings (not null/undefined)
+                const requestBody = {
+                    bookId: String(formData.bookId).trim(),
+                    userId: String(formData.userId).trim()
+                };
+                
+                if (!requestBody.bookId || !requestBody.userId) {
+                    setStatus('Please select both a book and a user', true);
+                    return;
+                }
+                
+                await post('/api/issues', requestBody);
+                e.target.reset();
+                setStatus('Book issued successfully!');
+                refresh();
+            } catch (err) {
+                setStatus(err.message || 'Failed to issue book. Please try again.', true);
+            }
+        });
+
+        document.getElementById('return-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                const form = new FormData(e.target);
+                const formData = Object.fromEntries(form.entries());
+                
+                // Validate that issueId is not empty
+                if (!formData.issueId) {
+                    setStatus('Please select an issue to return', true);
+                    return;
+                }
+                
+                const requestBody = {
+                    issueId: String(formData.issueId).trim()
+                };
+                
+                if (!requestBody.issueId) {
+                    setStatus('Please select an issue to return', true);
+                    return;
+                }
+                
+                const result = await post('/api/returns', requestBody);
+                e.target.reset();
+                const fineMsg = result.fine > 0 ? ` Fine: $${result.fine}` : '';
+                setStatus(`Book returned successfully!${fineMsg}`);
+                refresh();
+            } catch (err) {
+                setStatus(err.message || 'Failed to return book. Please try again.', true);
+            }
+        });
+
+        // Refresh button
+        document.getElementById('refresh').addEventListener('click', refresh);
+
+        // Initial load
+        refresh();
+    </script>
+</body>
+</html>
